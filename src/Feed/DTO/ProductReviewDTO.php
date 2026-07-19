@@ -24,10 +24,26 @@ final readonly class ProductReviewDTO{
 	){}
 
 	/**
-	 * @return array<string, mixed>
+	 * @return array{id: int, type: string, author: ?string, productNumber: ?string, productName: string, productUrl: string, productPrice: float, productEan: ?string, orderId: string, rating: ?float, recommendation: ?bool, pros: ?string, cons: ?string, summary: ?string, createdDatetime: \DateTimeImmutable}
 	 */
 	public function toArray(): array{
-		return get_object_vars($this);
+		return [
+			'id' => $this->id,
+			'type' => $this->type,
+			'author' => $this->author,
+			'productNumber' => $this->productNumber,
+			'productName' => $this->productName,
+			'productUrl' => $this->productUrl,
+			'productPrice' => $this->productPrice,
+			'productEan' => $this->productEan,
+			'orderId' => $this->orderId,
+			'rating' => $this->rating,
+			'recommendation' => $this->recommendation,
+			'pros' => $this->pros,
+			'cons' => $this->cons,
+			'summary' => $this->summary,
+			'createdDatetime' => $this->createdDatetime
+		];
 	}
 
 }

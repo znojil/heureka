@@ -9,7 +9,7 @@
 	],
 	"require": {
 		"php": "^8.2",
-		"znojil/http": "^1.0"
+		"znojil/http": "^1.1"
 	},
 	"require-dev": {
 		"mockery/mockery": "^1.6",

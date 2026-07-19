@@ -28,7 +28,7 @@ final class OrderLogRequestTest extends \Tester\TestCase{
 		Assert::same('shop-certification/v2/order/log', $request->getUrn());
 		Assert::same(['Content-Type' => 'application/json; charset=utf-8'], $request->getHeaders());
 		Assert::same($logOrderDTO->toArray(), $request->getData());
-		Assert::same([CURLOPT_TIMEOUT => 5], $request->getHttpClientOptions());
+		Assert::same(['timeout' => 5], $request->getHttpClientOptions());
 	}
 
 	/**

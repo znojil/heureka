@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Znojil\Heureka\Tests\Cases\Http;
 
+use Znojil\Heureka\Http\ZnojilClient;
 use Tester\Assert;
 
 require __DIR__ . '/../../bootstrap.php';
@@ -42,7 +43,7 @@ final class ZnojilClientTest extends \Tester\TestCase{
 
 		Assert::same(
 			$response,
-			(new \Znojil\Heureka\Http\ZnojilClient($znojilClientClient))
+			(new ZnojilClient($znojilClientClient))
 				->send($method, $uri, $headers, $data, $options)
 		);
 	}
@@ -64,8 +65,35 @@ final class ZnojilClientTest extends \Tester\TestCase{
 
 		Assert::same(
 			$response,
-			(new \Znojil\Heureka\Http\ZnojilClient($znojilClientClient))
+			(new ZnojilClient($znojilClientClient))
 				->send('GET', new \Znojil\Http\Message\Uri('https://www.heureka.cz/test'), data: [])
+		);
+	}
+
+	public function testTranslatesOptions(): void{
+		$response = new \Znojil\Http\Message\Response(200);
+
+		$httpClient = \Mockery::mock(\Znojil\Http\Client::class);
+		$httpClient->shouldReceive('sendRequest')
+			->once()
+			->with(
+				\Mockery::any(),
+				[CURLOPT_TIMEOUT => 5, CURLOPT_FOLLOWLOCATION => false]
+			)
+			->andReturn($response);
+
+		Assert::same($response, (new ZnojilClient($httpClient))->send(
+			'GET',
+			'https://www.heureka.cz/test',
+			options: ['timeout' => 5, CURLOPT_FOLLOWLOCATION => false]
+		));
+	}
+
+	public function testUnknownStringOptionThrows(): void{
+		Assert::exception(
+			fn() => (new ZnojilClient(\Mockery::mock(\Znojil\Http\Client::class)))->send('POST', 'https://example.com', options: ['tyop' => true]),
+			\Znojil\Heureka\Exception\InvalidArgumentException::class,
+			"Unknown HTTP client option 'tyop'."
 		);
 	}
 

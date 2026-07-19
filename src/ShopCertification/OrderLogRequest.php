@@ -39,7 +39,7 @@ final class OrderLogRequest implements Request{
 	}
 
 	public function getHttpClientOptions(): array{
-		return [CURLOPT_TIMEOUT => 5];
+		return [\Znojil\Heureka\Http\Option::Timeout->value => 5];
 	}
 
 	public function createResponse(\Psr\Http\Message\ResponseInterface $response): OrderLogResponse{

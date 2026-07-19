@@ -60,16 +60,15 @@ use Psr\Http\Message\UriInterface;
 // A custom HTTP client implementation example
 class MyCustomHttpClient implements HeurekaHttpClient{
 	public function send(string $method, UriInterface|string $uri, array $headers = [], mixed $data = null, array $options = []): ResponseInterface{
-		// Your logic to send the request...
-		// For example, using Guzzle:
-		// $guzzleClient = new \GuzzleHttp\Client;
-		// return $guzzleClient->request($method, $uri, [...]);
+		// your implementation
 	}
 }
 
 $customHttpClient = new MyCustomHttpClient;
 $client = new Client(Region::Cz, 'YOUR_API_KEY', $customHttpClient);
 ```
+
+Your implementation must honor the `Znojil\Heureka\Http\Option::*` keys passed in `$options` (e.g. `Option::Timeout` — the ShopCertification order log request sets a short timeout) and must reject unknown string keys with an exception. Integer keys are raw `CURLOPT_*` constants — non-cURL implementations must reject them with an exception rather than silently ignore them, so that a consumer never ends up with options that silently don't apply.
 
 ### 3. Fetching the Category Tree
 
@@ -152,6 +151,7 @@ The client throws exceptions on failed HTTP requests to help you identify the is
 - `Znojil\Heureka\Exception\ServerException`: For server-side errors (HTTP 5xx).
 - `Znojil\Heureka\Exception\ResponseException`: For other HTTP error codes.
 - `Znojil\Heureka\Exception\LogicException`: If you try to call a service that requires an API key without one being set.
+- `Znojil\Heureka\Exception\InvalidArgumentException`: For unknown HTTP client option keys.
 
 ## 📄 License
 This library is open-source software licensed under the [MIT license](https://choosealicense.com/licenses/mit/).

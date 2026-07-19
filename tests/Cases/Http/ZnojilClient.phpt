@@ -47,6 +47,28 @@ final class ZnojilClientTest extends \Tester\TestCase{
 		);
 	}
 
+	public function testSendEmptyData(): void{
+		$znojilClientClient = \Mockery::mock(\Znojil\Http\Client::class);
+		$response = \Mockery::mock(\Psr\Http\Message\ResponseInterface::class);
+
+		$znojilClientClient->shouldReceive('sendRequest')
+			->once()
+			->with(
+				\Mockery::on(fn(\Psr\Http\Message\RequestInterface $request): bool =>
+					$request->getHeaderLine('Content-Type') === ''
+					&& (string) $request->getBody() === ''
+				),
+				[]
+			)
+			->andReturn($response);
+
+		Assert::same(
+			$response,
+			(new \Znojil\Heureka\Http\ZnojilClient($znojilClientClient))
+				->send('GET', new \Znojil\Http\Message\Uri('https://www.heureka.cz/test'), data: [])
+		);
+	}
+
 }
 
 (new ZnojilClientTest)->run();

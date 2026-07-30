@@ -11,7 +11,7 @@ require __DIR__ . '/../../../bootstrap.php';
 /**
  * @testCase
  */
-final class CategoryTreeDTOTest extends \Tester\TestCase{
+final class CategoryTreeDTOCollectionTest extends \Tester\TestCase{
 
 	public function testCollection(): void{
 		$child1 = new DTO\CategoryDTO(10, 'TVs', 'Electronics | TVs');
@@ -46,4 +46,4 @@ final class CategoryTreeDTOTest extends \Tester\TestCase{
 
 }
 
-(new CategoryTreeDTOTest)->run();
+(new CategoryTreeDTOCollectionTest)->run();

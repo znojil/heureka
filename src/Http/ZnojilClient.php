@@ -18,7 +18,7 @@ final class ZnojilClient implements Client{
 
 	public function send(string $method, string|Message\UriInterface $uri, array $headers = [], mixed $data = null, array $options = []): Message\ResponseInterface{
 		return $this->client->sendRequest(
-			(new Http\RequestFactory)->createRequest($method, $uri, $headers, $data === [] ? null : $data),
+			(new Http\RequestFactory)->createRequest($method, $uri, $headers, $data),
 			$this->translateOptions($options)
 		);
 	}

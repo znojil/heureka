@@ -149,7 +149,7 @@ The client throws exceptions to help you identify the issue:
 - `Znojil\Heureka\Exception\JsonException`: When the ShopCertification response is not valid JSON.
 - `Znojil\Heureka\Exception\ClientException`: For client-side errors (HTTP 4xx).
 - `Znojil\Heureka\Exception\ServerException`: For server-side errors (HTTP 5xx).
-- `Znojil\Heureka\Exception\ResponseException`: For other HTTP error codes.
+- `Znojil\Heureka\Exception\ResponseException`: For other unsuccessful HTTP responses. It is the base class of all exceptions that carry an API response, so they all provide `statusCode` and the raw `responseBody`.
 - `Znojil\Heureka\Exception\LogicException`: If you try to call a service that requires an API key without one being set.
 - `Znojil\Heureka\Exception\InvalidArgumentException`: For unknown HTTP client option keys.
 

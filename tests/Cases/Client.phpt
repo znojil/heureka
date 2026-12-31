@@ -96,6 +96,48 @@ final class ClientTest extends \Tester\TestCase{
 		);
 	}
 
+	public function testSendThrows(): void{
+		// response code mapping
+		foreach([
+			[199, Heureka\Exception\ResponseException::class],
+			[302, Heureka\Exception\ResponseException::class],
+			[400, Heureka\Exception\ClientException::class],
+			[499, Heureka\Exception\ClientException::class],
+			[500, Heureka\Exception\ServerException::class],
+			[503, Heureka\Exception\ServerException::class]
+		] as [$statusCode, $exception]){
+			/** @var Heureka\Exception\ResponseException */
+			$e = Assert::exception(
+				fn() => $this->getClient(new Response($statusCode))
+					->send(new Heureka\Feed\Request\GetCategoryTreeRequest),
+				$exception,
+				code: $statusCode
+			);
+			Assert::same($exception, $e::class); // Assert::exception() accepts subtypes as well
+			Assert::same($statusCode, $e->statusCode);
+		}
+
+		// the raw body is kept
+		/** @var Heureka\Exception\ServerException */
+		$e = Assert::exception(
+			fn() => $this->getClient(new Response(502, body: '<html>Bad Gateway</html>'))
+				->send(new Heureka\Feed\Request\GetCategoryTreeRequest),
+			Heureka\Exception\ServerException::class,
+			"Request failed. Result:\n<html>Bad Gateway</html>",
+			502
+		);
+		Assert::same('<html>Bad Gateway</html>', $e->responseBody);
+	}
+
+	private function getClient(Response $response): Heureka\Client{
+		$httpClient = \Mockery::mock(Heureka\Http\Client::class);
+		$httpClient->shouldReceive('send')
+			->once()
+			->andReturn($response);
+
+		return new Heureka\Client(Region::Cz, 'my-api-key', $httpClient);
+	}
+
 }
 
 (new ClientTest)->run();

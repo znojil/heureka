@@ -50,12 +50,13 @@ final class Client{
 
 		$statusCode = $response->getStatusCode();
 		if($statusCode < 200 || $statusCode >= 300){
-			$message = "Request failed. Result:\n" . (string) $response->getBody();
+			$body = (string) $response->getBody();
+			$message = "Request failed. Result:\n" . $body;
 
 			throw match(true){
-				$statusCode >= 500 => new Exception\ServerException($message, $statusCode),
-				$statusCode >= 400 => new Exception\ClientException($message, $statusCode),
-				default => new Exception\ResponseException($message, $statusCode)
+				$statusCode >= 500 => new Exception\ServerException($message, $statusCode, $body),
+				$statusCode >= 400 => new Exception\ClientException($message, $statusCode, $body),
+				default => new Exception\ResponseException($message, $statusCode, $body)
 			};
 		}
 

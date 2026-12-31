@@ -5,7 +5,7 @@ namespace Znojil\Heureka\ShopCertification;
 
 final readonly class LogOrderDTO{
 
-	/** @var string[] */
+	/** @var list<string> */
 	public array $productItemIds;
 
 	/**
@@ -16,11 +16,11 @@ final readonly class LogOrderDTO{
 		public ?string $orderId = null,
 		array $productItemIds = []
 	){
-		$this->productItemIds = array_map(fn(string|int $v): string => (string) $v, $productItemIds);
+		$this->productItemIds = array_map(fn(string|int $v): string => (string) $v, array_values($productItemIds));
 	}
 
 	/**
-	 * @return array{email: string, orderId?: string, productItemIds?: string[]}
+	 * @return array{email: string, orderId?: string, productItemIds?: list<string>}
 	 */
 	public function toArray(): array{
 		$data = ['email' => $this->email];

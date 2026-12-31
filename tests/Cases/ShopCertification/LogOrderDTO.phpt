@@ -20,6 +20,9 @@ final class LogOrderDTOTest extends \Tester\TestCase{
 			'orderId' => 'ORd20250001',
 			'productItemIds' => ['1', '2', '3', '04']
 		], (new LogOrderDTO('email@example.com', 'ORd20250001', [1, '2', 03, '04']))->toArray());
+
+		// keys are dropped, otherwise the IDs would be JSON-encoded as an object
+		Assert::same(['AB-123', 'CD-456'], (new LogOrderDTO('email@example.com', productItemIds: [1 => 'AB-123', 'foo' => 'CD-456']))->productItemIds);
 	}
 
 }

@@ -46,9 +46,7 @@ $clientSk = new Client(Region::Sk, 'YOUR_API_KEY_FOR_SK');
 
 ### 2. Using a Custom HTTP Client
 
-You can inject your own HTTP client implementation by passing it as the third argument to the `Client` constructor. This is useful for testing or for integrating with your application's existing HTTP layer (e.g., Guzzle, Symfony HTTP Client).
-
-Your client must implement the `Znojil\Heureka\Http\Client` interface.
+By default the library uses [znojil/http](https://github.com/znojil/http). You can inject your own implementation as the third argument to the `Client` constructor. It must implement the `Znojil\Heureka\Http\Client` interface.
 
 ```php
 use Znojil\Heureka\Client;

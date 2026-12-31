@@ -68,7 +68,7 @@ $customHttpClient = new MyCustomHttpClient;
 $client = new Client(Region::Cz, 'YOUR_API_KEY', $customHttpClient);
 ```
 
-`$data` is JSON-encoded when the `Content-Type` header is JSON and form-encoded otherwise (an empty array then means no content); `null` means no content. Your implementation must honor the `Znojil\Heureka\Http\Option::*` keys passed in `$options` (e.g. `Option::Timeout` — the ShopCertification order log request sets a short timeout) and must reject unknown string keys with an exception. Integer keys are raw `CURLOPT_*` constants — non-cURL implementations must reject them with an exception rather than silently ignore them, so that a consumer never ends up with options that silently don't apply.
+`$data` is JSON-encoded when the `Content-Type` header is JSON and form-encoded otherwise (an empty array then means no content); `null` means no content. String keys in `$options` are transport-agnostic options defined by this library - your implementation must honor them and reject any other string key with an exception. This library defines them in the `Znojil\Heureka\Http\Option` enum (e.g. `Option::Timeout` - the ShopCertification order log request sets a short timeout). Integer keys are raw `CURLOPT_*` constants - non-cURL implementations must reject them with an exception rather than silently ignore them, so that a consumer never ends up with options that silently don't apply.
 
 ### 3. Fetching the Category Tree
 

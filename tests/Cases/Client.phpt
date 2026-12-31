@@ -65,7 +65,7 @@ final class ClientTest extends \Tester\TestCase{
 				}),
 				\Mockery::any(),
 				\Mockery::on(function (array $data): bool{
-					return array_key_exists('apiKey', $data) && $data['apiKey'] == 'my-api-key';
+					return array_key_exists('apiKey', $data) && $data['apiKey'] === 'my-api-key';
 				}),
 				\Mockery::any()
 			)

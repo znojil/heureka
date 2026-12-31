@@ -36,7 +36,7 @@ final class XmlExtractor{
 	}
 
 	public static function getRequiredString(\SimpleXMLElement $element, string $property): string{
-		return (string) self::getRequiredProperty($element, $property);
+		return self::getRequiredProperty($element, $property);
 	}
 
 	private static function getOptionalProperty(\SimpleXMLElement $element, string $property): ?string{

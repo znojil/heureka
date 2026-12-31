@@ -29,7 +29,7 @@ final readonly class LogOrderDTO{
 			$data['orderId'] = $this->orderId;
 		}
 
-		if(!empty($this->productItemIds)){
+		if($this->productItemIds !== []){
 			$data['productItemIds'] = $this->productItemIds;
 		}
 

@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Znojil\Heureka\Internal;
 
+use Znojil\Heureka\Exception\UnexpectedValueException;
+
 final class XmlExtractor{
 
 	public static function getOptionalBool(\SimpleXMLElement $element, string $property): ?bool{
@@ -21,18 +23,30 @@ final class XmlExtractor{
 		return ($value = self::getOptionalProperty($element, $property)) !== null ? $value : null;
 	}
 
+	/**
+	 * @throws UnexpectedValueException if the element is missing
+	 */
 	public static function getRequiredBool(\SimpleXMLElement $element, string $property): bool{
 		return filter_var(self::getRequiredProperty($element, $property), FILTER_VALIDATE_BOOLEAN);
 	}
 
+	/**
+	 * @throws UnexpectedValueException if the element is missing
+	 */
 	public static function getRequiredFloat(\SimpleXMLElement $element, string $property): float{
 		return (float) self::getRequiredProperty($element, $property);
 	}
 
+	/**
+	 * @throws UnexpectedValueException if the element is missing
+	 */
 	public static function getRequiredInt(\SimpleXMLElement $element, string $property): int{
 		return (int) self::getRequiredProperty($element, $property);
 	}
 
+	/**
+	 * @throws UnexpectedValueException if the element is missing
+	 */
 	public static function getRequiredString(\SimpleXMLElement $element, string $property): string{
 		return self::getRequiredProperty($element, $property);
 	}
@@ -51,7 +65,7 @@ final class XmlExtractor{
 
 	private static function getRequiredProperty(\SimpleXMLElement $element, string $property): string{
 		if(!isset($element->{$property})){
-			throw new \Znojil\Heureka\Exception\UnexpectedValueException("Missing mandatory element '<$property>' in XML.");
+			throw new UnexpectedValueException("Missing mandatory element '<$property>' in XML.");
 		}
 
 		/** @var \SimpleXMLElement $node */

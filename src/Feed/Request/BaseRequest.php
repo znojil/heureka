@@ -32,6 +32,9 @@ abstract class BaseRequest implements Request{
 		return [];
 	}
 
+	/**
+	 * @throws Exception\XmlResponseException if the body cannot be parsed as XML
+	 */
 	protected function getXmlFromResponseBody(\Psr\Http\Message\StreamInterface $stream): \SimpleXMLElement{
 		$body = (string) $stream;
 
@@ -46,6 +49,9 @@ abstract class BaseRequest implements Request{
 		return $xml;
 	}
 
+	/**
+	 * @throws Exception\UnexpectedValueException if the timestamp is invalid
+	 */
 	protected function createDatetimeFromUnixTimestamp(string $timestamp): \DateTimeImmutable{
 		$date = \DateTimeImmutable::createFromFormat('U', trim($timestamp));
 		if($date === false){

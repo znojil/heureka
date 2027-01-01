@@ -19,10 +19,12 @@ final class Client{
 	 * @template TResponse
 	 * @param Http\Request<TResponse> $request
 	 * @return TResponse
-	 * @throws Exception\LogicException
-	 * @throws Exception\ServerException
-	 * @throws Exception\ClientException
-	 * @throws Exception\ResponseException if request not successful
+	 * @throws Exception\LogicException if the request requires an API key and none is set
+	 * @throws Exception\ClientException on 4xx
+	 * @throws Exception\ServerException on 5xx
+	 * @throws Exception\ResponseException on any other non-2xx response
+	 * @throws Exception\JsonResponseException if a successful ShopCertification response body is not valid JSON or not a JSON object or array
+	 * @throws Exception\XmlResponseException if a successful feed response body cannot be parsed as XML
 	 * @throws Exception\UnexpectedResponseException if a successful response body does not match the expected shape
 	 */
 	public function send(Http\Request $request): mixed{

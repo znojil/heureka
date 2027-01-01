@@ -41,14 +41,24 @@ final class OrderLogRequestTest extends \Tester\TestCase{
 				true,
 				200,
 				'ok',
+				null,
 				null
+			],
+			[
+				'{"code": 200, "message": "ok", "resourceId": "12345"}',
+				true,
+				200,
+				'ok',
+				null,
+				'12345'
 			],
 			[
 				'{"code": 400, "message": "bad-request", "description": "There is a problem with your request. Please see the documentation for details."}',
 				false,
 				400,
 				'bad-request',
-				'There is a problem with your request. Please see the documentation for details.'
+				'There is a problem with your request. Please see the documentation for details.',
+				null
 			]
 		];
 	}
@@ -56,7 +66,7 @@ final class OrderLogRequestTest extends \Tester\TestCase{
 	/**
 	 * @dataProvider getCreateResponseArgs
 	 */
-	public function testCreateResponse(string $body, bool $isSuccessful, int $code, string $message, ?string $description): void{
+	public function testCreateResponse(string $body, bool $isSuccessful, int $code, string $message, ?string $description, ?string $resourceId): void{
 		$response = new Response(body: $body);
 		$request = new ShopCertification\OrderLogRequest($this->getLogOrderDTO());
 		$result = $request->createResponse($response);
@@ -65,15 +75,7 @@ final class OrderLogRequestTest extends \Tester\TestCase{
 		Assert::same($code, $result->code);
 		Assert::same($message, $result->message);
 		Assert::same($description, $result->description);
-	}
-
-	public function testCreateResponseWithInvalidJson(): void{
-		$body = '{"code": 200...';
-
-		Assert::exception(function() use ($body): void{
-			(new ShopCertification\OrderLogRequest($this->getLogOrderDTO()))
-				->createResponse(new Response(body: $body));
-		}, \Znojil\Heureka\Exception\JsonException::class, "Unexpected response '$body' returned. JSON error: Syntax error");
+		Assert::same($resourceId, $result->resourceId);
 	}
 
 }

@@ -145,12 +145,12 @@ if($response->isSuccessful()){
 
 The client throws exceptions to help you identify the issue:
 
-- `Znojil\Heureka\Exception\JsonException`: When the ShopCertification response is not valid JSON.
 - `Znojil\Heureka\Exception\ClientException`: For client-side errors (HTTP 4xx).
 - `Znojil\Heureka\Exception\ServerException`: For server-side errors (HTTP 5xx).
 - `Znojil\Heureka\Exception\ResponseException`: For other unsuccessful HTTP responses. It is the base class of all exceptions that carry an API response, so they all provide `statusCode` and the raw `responseBody`.
+- `Znojil\Heureka\Exception\JsonResponseException`: When the ShopCertification response body is not valid JSON or not a JSON object or array (subtype of `UnexpectedResponseException`).
 - `Znojil\Heureka\Exception\XmlResponseException`: When a feed response body cannot be parsed as XML (subtype of `UnexpectedResponseException`).
-- `Znojil\Heureka\Exception\UnexpectedResponseException`: When a successful response body does not match the expected shape (e.g. a missing or mistyped field). The original error is available as `getPrevious()`.
+- `Znojil\Heureka\Exception\UnexpectedResponseException`: When a successful response body does not match the expected shape (e.g. a missing or mistyped field). The original error, if any, is available as `getPrevious()`.
 - `Znojil\Heureka\Exception\LogicException`: If you try to call a service that requires an API key without one being set.
 - `Znojil\Heureka\Exception\InvalidArgumentException`: For unknown HTTP client option keys.
 

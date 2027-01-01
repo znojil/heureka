@@ -3,24 +3,16 @@ declare(strict_types=1);
 
 namespace Znojil\Heureka\ShopCertification;
 
-use Znojil\Heureka\Http\Request;
-
 /**
- * @implements Request<OrderLogResponse>
+ * @extends BaseRequest<LoggedOrderDTO>
+ *
+ * @phpstan-import-type LoggedOrderResponseData from LoggedOrderDTO
  */
-final class OrderLogRequest implements Request{
+final class OrderLogRequest extends BaseRequest{
 
 	public function __construct(
 		private readonly LogOrderDTO $logOrder
 	){}
-
-	public function onApi(): bool{
-		return true;
-	}
-
-	public function requiresAuth(): bool{
-		return true;
-	}
 
 	public function getMethod(): string{
 		return 'POST';
@@ -42,8 +34,11 @@ final class OrderLogRequest implements Request{
 		return [\Znojil\Heureka\Http\Option::Timeout->value => 5];
 	}
 
-	public function createResponse(\Psr\Http\Message\ResponseInterface $response): OrderLogResponse{
-		return new OrderLogResponse((string) $response->getBody());
+	public function createResponse(\Psr\Http\Message\ResponseInterface $httpResponse): LoggedOrderDTO{
+		/** @var LoggedOrderResponseData */
+		$data = $this->parseJsonResponseBody((string) $httpResponse->getBody());
+
+		return LoggedOrderDTO::fromResponseData($data);
 	}
 
 }

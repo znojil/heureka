@@ -71,12 +71,12 @@ final class ClientTest extends \Tester\TestCase{
 			)
 			->andReturn(new Response(200, body: $responseBody));
 
-		$expectedResponse = (new Heureka\ShopCertification\OrderLogResponse($responseBody));
 		$response = (new Heureka\Client(Region::Sk, 'my-api-key', $httpClient))
 			->send(new Heureka\ShopCertification\OrderLogRequest(new Heureka\ShopCertification\LogOrderDTO('mail@example.com')));
 
-		Assert::same($expectedResponse->code, $response->code);
-		Assert::same($expectedResponse->message, $response->message);
+		Assert::same(200, $response->code);
+		Assert::same('OK', $response->message);
+		Assert::null($response->description);
 	}
 
 	public function testSendThrowsExceptionOnUnauthorized(): void{

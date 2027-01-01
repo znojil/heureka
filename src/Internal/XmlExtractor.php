@@ -3,8 +3,6 @@ declare(strict_types=1);
 
 namespace Znojil\Heureka\Internal;
 
-use Znojil\Heureka\Exception\XmlParseException;
-
 final class XmlExtractor{
 
 	public static function getOptionalBool(\SimpleXMLElement $element, string $property): ?bool{
@@ -53,7 +51,7 @@ final class XmlExtractor{
 
 	private static function getRequiredProperty(\SimpleXMLElement $element, string $property): string{
 		if(!isset($element->{$property})){
-			throw new XmlParseException("Missing mandatory element '<$property>' in XML.");
+			throw new \Znojil\Heureka\Exception\UnexpectedValueException("Missing mandatory element '<$property>' in XML.");
 		}
 
 		/** @var \SimpleXMLElement $node */

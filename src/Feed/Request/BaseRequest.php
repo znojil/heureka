@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Znojil\Heureka\Feed\Request;
 
-use Znojil\Heureka\Exception\XmlParseException;
+use Znojil\Heureka\Exception;
 use Znojil\Heureka\Http\Request;
 
 /**
@@ -37,7 +37,10 @@ abstract class BaseRequest implements Request{
 
 		$xml = @simplexml_load_string($body, \SimpleXMLElement::class, LIBXML_NOCDATA);
 		if($xml === false){
-			throw new XmlParseException("Failed to parse XML for URN '" . $this->getUrn() . "'. Body starts with:\n" . mb_substr($body, 0, 100));
+			throw new Exception\XmlResponseException(
+				"Failed to parse XML for URN '" . $this->getUrn() . "'. Body starts with:\n" . mb_substr($body, 0, 100),
+				responseBody: $body
+			);
 		}
 
 		return $xml;
@@ -46,7 +49,7 @@ abstract class BaseRequest implements Request{
 	protected function createDatetimeFromUnixTimestamp(string $timestamp): \DateTimeImmutable{
 		$date = \DateTimeImmutable::createFromFormat('U', trim($timestamp));
 		if($date === false){
-			throw new XmlParseException("Invalid timestamp '$timestamp'.");
+			throw new Exception\UnexpectedValueException("Invalid timestamp '$timestamp'.");
 		}
 
 		return $date->setTimezone(new \DateTimeZone(date_default_timezone_get()));

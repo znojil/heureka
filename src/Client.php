@@ -23,6 +23,7 @@ final class Client{
 	 * @throws Exception\ServerException
 	 * @throws Exception\ClientException
 	 * @throws Exception\ResponseException if request not successful
+	 * @throws Exception\UnexpectedResponseException if a successful response body does not match the expected shape
 	 */
 	public function send(Http\Request $request): mixed{
 		$uri = (new \Znojil\Http\Message\Uri(
@@ -49,8 +50,9 @@ final class Client{
 		$response = $this->httpClient->send($request->getMethod(), $uri, $request->getHeaders(), $data, $request->getHttpClientOptions());
 
 		$statusCode = $response->getStatusCode();
+		$body = (string) $response->getBody();
+
 		if($statusCode < 200 || $statusCode >= 300){
-			$body = (string) $response->getBody();
 			$message = "Request failed. Result:\n" . $body;
 
 			throw match(true){
@@ -60,7 +62,13 @@ final class Client{
 			};
 		}
 
-		return $request->createResponse($response);
+		try{
+			return $request->createResponse($response);
+		}catch(Exception\ResponseException $e){
+			throw $e;
+		}catch(\ValueError|\TypeError|\Exception $e){
+			throw new Exception\UnexpectedResponseException('Unexpected response: ' . $e->getMessage(), 0, $body, $e);
+		}
 	}
 
 }

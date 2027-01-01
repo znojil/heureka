@@ -129,6 +129,48 @@ final class ClientTest extends \Tester\TestCase{
 		Assert::same('<html>Bad Gateway</html>', $e->responseBody);
 	}
 
+	public function testSendThrowsUnexpectedResponseException(): void{
+		// the body does not match the expected shape, the original error is kept as previous
+		foreach([
+			[
+				new Heureka\Feed\Request\GetShopReviewsRequest,
+				'<reviews><review><rating_id>1</rating_id><source>regular</source></review></reviews>', // missing order_id
+				Heureka\Exception\UnexpectedValueException::class
+			],
+			[
+				new Heureka\Feed\Request\GetShopReviewsRequest,
+				'<reviews><review><rating_id>1</rating_id><source>regular</source><order_id>1</order_id><ordered>not a timestamp</ordered></review></reviews>', // invalid timestamp
+				Heureka\Exception\UnexpectedValueException::class
+			],
+			[
+				new Heureka\ShopCertification\OrderLogRequest(new Heureka\ShopCertification\LogOrderDTO('mail@example.com')),
+				'{"code":200,"message":5}', // mistyped field
+				\TypeError::class
+			]
+		] as [$request, $body, $previous]){
+			/** @var Heureka\Exception\UnexpectedResponseException */
+			$e = Assert::exception(
+				fn() => $this->getClient(new Response(body: $body))->send($request),
+				Heureka\Exception\UnexpectedResponseException::class,
+				'Unexpected response: %a%',
+				0
+			);
+			Assert::same(Heureka\Exception\UnexpectedResponseException::class, $e::class);
+			Assert::type($previous, $e->getPrevious());
+			Assert::same($body, $e->responseBody);
+		}
+
+		// exceptions that already carry the response are not wrapped
+		/** @var Heureka\Exception\XmlResponseException */
+		$e = Assert::exception(
+			fn() => $this->getClient(new Response(body: 'non-XML'))
+				->send(new Heureka\Feed\Request\GetShopReviewsRequest),
+			Heureka\Exception\XmlResponseException::class
+		);
+		Assert::null($e->getPrevious());
+		Assert::same('non-XML', $e->responseBody);
+	}
+
 	private function getClient(Response $response): Heureka\Client{
 		$httpClient = \Mockery::mock(Heureka\Http\Client::class);
 		$httpClient->shouldReceive('send')

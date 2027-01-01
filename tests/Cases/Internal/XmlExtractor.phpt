@@ -58,7 +58,7 @@ final class XmlExtractorTest extends \Tester\TestCase{
 
 		Assert::exception(function() use ($xml) {
 			XmlExtractor::getRequiredString($xml, 'non_existent');
-		}, \Znojil\Heureka\Exception\XmlParseException::class, "Missing mandatory element '<non_existent>' in XML.");
+		}, \UnexpectedValueException::class, "Missing mandatory element '<non_existent>' in XML.");
 	}
 
 }

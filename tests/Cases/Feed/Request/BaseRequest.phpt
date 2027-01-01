@@ -21,9 +21,11 @@ final class BaseRequestTest extends \Tester\TestCase{
 
 		$request = new TestableBaseRequest;
 		$response = new Response(200, body: 'INVALID XML');
-		Assert::exception(function() use ($request, $response): void{
+		/** @var \Znojil\Heureka\Exception\XmlResponseException */
+		$e = Assert::exception(function() use ($request, $response): void{
 			$request->getXmlFromResponseBody($response->getBody());
-		}, \Znojil\Heureka\Exception\XmlParseException::class, "Failed to parse XML for URN '" . $request->getUrn() . "'. Body starts with:\nINVALID XML");
+		}, \Znojil\Heureka\Exception\XmlResponseException::class, "Failed to parse XML for URN '" . $request->getUrn() . "'. Body starts with:\nINVALID XML");
+		Assert::same('INVALID XML', $e->responseBody);
 	}
 
 	public function testCreateDatetimeFromUnixTimestamp(): void{
@@ -31,6 +33,12 @@ final class BaseRequestTest extends \Tester\TestCase{
 
 		Assert::type(\DateTimeImmutable::class, $datetime);
 		Assert::same('2025-12-24T18:30:00+01:00', $datetime->format('c'));
+
+		Assert::exception(
+			fn() => (new TestableBaseRequest)->createDatetimeFromUnixTimestamp('not a timestamp'),
+			\UnexpectedValueException::class,
+			"Invalid timestamp 'not a timestamp'."
+		);
 	}
 
 }
